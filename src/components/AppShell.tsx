@@ -33,6 +33,7 @@ const nav = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
   { href: "/funding", label: "V2.3 Funding", icon: Wallet },
   { href: "/communities", label: "V3.2 Communities", icon: Boxes },
+  { href: "/requests", label: "V4 Requests", icon: FileText },
   { href: "/explore", label: "Data Explorer", icon: Database },
   { href: "/deployments", label: "Deployments", icon: ShieldCheck },
   { href: "/console", label: "Query Studio", icon: Code2 },
