@@ -40,8 +40,95 @@ The current Graph Studio **development** URLs are limited to 3,000 queries per d
 | `/api/records` | Paginated Graph collections for Data Explorer. |
 | `/api/contracts` | Read-only proxy implementation and pause checks. |
 | `/api/graphql` | Bounded, read-only GraphQL queries from Query Studio. |
+| `/api/v4` | Optional V4 block-pinned request page and observed event history, reconciled with RPC. |
 
-UI routes are `/`, `/funding`, `/communities`, `/explore`, `/deployments` and `/console`. Source URLs and contract addresses are in `src/lib/protocol.ts`; page metadata, sitemap and robots point to `https://bertdao-console.vercel.app`.
+UI routes are `/`, `/funding`, `/communities`, `/explore`, `/deployments`, `/console` and `/requests`. Source URLs and contract addresses are in `src/lib/protocol.ts`; page metadata, sitemap and robots point to `https://bertdao-console.vercel.app`.
+
+## V4 Candidate Index
+
+Current cross-repository acceptance and open dependency-security gates are tracked
+in [Core final candidate acceptance](https://github.com/Tenyokj/bert-core-arc/blob/arc-usdc-migration/docs/V4-FINAL-CANDIDATE.md).
+Local browser/indexer evidence is not public rollout authorization or a clean npm
+audit. These candidate documents are published with the reviewed Core PR.
+
+The 10 December transport/build patch uses Viem 2.58.11, cross-spawn 7.1.1 and
+ws 8.23.1. Console audit now reports 0 Critical / 0 High / 7 Moderate package
+findings. 28 reader/dependency tests and production build/lint pass locally; this
+is not a zero-vulnerability claim. See the
+[patch evidence](https://github.com/Tenyokj/bert-core-arc/blob/arc-usdc-migration/docs/V4-DEPENDENCY-PATCH-2026-12-10.md).
+
+V4 infrastructure was deployed on Arc Testnet on 11 December 2026: all 14
+creation receipts, runtime bytecode and wiring were checked by the Core rollout
+verifier. The separate Graph deployment is
+`QmVikXzBPzhpNrXLXNS2eb23EPBaftMv7UGWVF34uVVumi`.
+This Console source remains a publication candidate until its configuration and
+preview are reviewed; infrastructure deployment is not full user-flow acceptance.
+`/requests` is a separate read-only view; existing V2/V3 Data Explorer, Query Studio
+and shared health are unchanged. No wallet, relayer or transaction submission is added.
+
+Configure all four server-side variables together: `BERT_V4_SUBGRAPH_URL`,
+`BERT_V4_RPC_URL`, `BERT_V4_REGISTRY_ADDRESS`, `BERT_V4_CHAIN_ID`.
+There are deliberately no guessed public V4 defaults. Empty configuration returns
+503 with an explicit unavailable state, not zero activity. Arc requires HTTPS and
+chain 5042002; loopback HTTP is permitted only for local chain 31337.
+
+### Verified Arc Testnet Configuration
+
+Set these four variables on the Console Vercel project, then redeploy the
+intended preview. Keep existing V2/V3 configuration unchanged:
+
+```dotenv
+BERT_V4_SUBGRAPH_URL=https://api.studio.thegraph.com/query/1742046/bert-v-4-arc-testnet/v4.0.0
+BERT_V4_RPC_URL=https://arc-testnet.drpc.org
+BERT_V4_REGISTRY_ADDRESS=0xB8Fe319064978bf88C008AeAEEE28d00D7271102
+BERT_V4_CHAIN_ID=5042002
+```
+
+On 11 December the actual `readV4Index` reader returned `verified` at indexed
+block **76749614**, hash
+`0xa1efea3c13ef4dae00a107b2288fa145ac2ab2712acff0a058dc9635d28499ec`,
+with RPC head 76749619, no indexing errors, zero observed requests/completions
+and two observed infrastructure events. The endpoint deployment CID matched the
+Studio deployment above. This is a dated empty-index/read-path check, not a
+completed-order pilot, source verification on ArcScan or mainnet approval.
+Recheck `/api/v4` and `/requests` on the configured preview before publication.
+
+The separate `subgraph-v4` in the frontend candidate discovers contracts from the
+configured root registry, Community directory and fee router. Start blocks define
+coverage: counters mean **observed events**, not proven all-time protocol totals.
+The Console validates index identity, indexing errors, canonical block hash and
+the displayed request page's status/application/award/refund fields against RPC.
+Requests are paged by 25, latest events by 25; page sizes are not totals. An RPC
+lag over 128 blocks is labelled. Unavailable/inconsistent reads fail closed.
+
+Approval, executor credit withdrawal, organizer refunds and router fee forwarding
+are distinct actions. Completed escrow is not proof every credit was withdrawn.
+Treasury beneficiary payouts are not attributed to V4 here. Committed hashes do
+not reconstruct private brief/proof text or establish work quality.
+
+```bash
+node --test scripts/v4-indexer.test.mjs scripts/treasury-revenue.test.mjs
+BERT_CONSOLE_URL=http://127.0.0.1:3035 node scripts/v4-smoke.mjs
+```
+
+The second command expects an unconfigured local Console and checks unavailable
+UX on desktop/mobile, not public Graph activity. Actual local Graph/reorg/replay
+acceptance is run from the frontend candidate with `V4_GRAPH_ACCEPTANCE=1 node
+scripts/e2e/v4-community-local.mjs`. It uses compiled contracts, mock USDC and an
+owned local chain; it does not deploy to Arc or certify mainnet safety.
+
+5 December contract-only Graph acceptance passed:62 actual V4 logs, one-block
+rollback, distinct-CID clean replay and this Console reader's canonical RPC
+reconciliation.27 Console/Treasury tests, types/scoped lint/build and unconfigured
+desktop/mobile smoke pass. This does not close Organizer/Jury all-branch QA,
+browser reload repeatability, a public V4 deployment or a native Arc pilot.
+
+Later5December **production-browser + Graph + actual Console reader** run also
+passed:42 Community UI receipts,63 actual indexed logs, one-block rollback and
+distinct-CID clean replay. Local injected TEST wallet/MockUSDC only. Separate
+Organizer/Jury production-browser scenarios exercise creation, selection,
+correction, fixed-payee settlement and missing-result recovery. These local
+checks do not establish public Arc deployment or native-USDC acceptance.
 
 ## Local development
 
