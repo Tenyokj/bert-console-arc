@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { buildDatasetQuery, datasetById } from "@/lib/datasets";
-import { protocol } from "@/lib/protocol";
+import {
+  buildDatasetQuery,
+  buildV4RequestScopeQuery,
+  datasetById,
+} from "@/lib/datasets";
+import { graphSource } from "@/lib/graph-source";
 
 export const dynamic = "force-dynamic";
 
@@ -25,17 +29,52 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const query = buildDatasetQuery(dataset, page, PAGE_SIZE);
   const fresh = request.nextUrl.searchParams.has("fresh");
 
   try {
-    const upstream = await fetch(protocol.subgraphs[dataset.source], {
+    const source = graphSource(dataset.source);
+    let requestAddresses: string[] | undefined;
+    if (dataset.source === "v4" && dataset.entity === "v4Applications") {
+      // This schema has no root on applications; derive the allowlist from this root only.
+      const scopeResponse = await fetch(source.endpoint, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ query: buildV4RequestScopeQuery(source.root) }),
+        cache: "no-store",
+        signal: AbortSignal.timeout(15_000),
+      });
+      const scope = await scopeResponse.json();
+      const requests = scope.data?.requests;
+      if (
+        !scopeResponse.ok ||
+        scope.errors?.length ||
+        !Array.isArray(requests) ||
+        scope.data?._meta?.hasIndexingErrors !== false
+      ) {
+        throw new Error(
+          "Unable to establish the V4 application request scope.",
+        );
+      }
+      if (requests.length >= 1000)
+        throw new Error(
+          "Application scope exceeds the 999-request browser limit. Use a request-specific query in Query Studio.",
+        );
+      requestAddresses = requests.map(
+        (item: { address: string }) => item.address,
+      );
+    }
+    const query = buildDatasetQuery(
+      dataset,
+      page,
+      PAGE_SIZE,
+      source.root,
+      requestAddresses,
+    );
+    const upstream = await fetch(source.endpoint, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ query }),
-      ...(fresh
-        ? { cache: "no-store" as const }
-        : { next: { revalidate: 60 } }),
+      cache: "no-store",
       signal: AbortSignal.timeout(15_000),
     });
     const result = await upstream.json();

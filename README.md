@@ -2,21 +2,21 @@
 
 # BERT Console
 
-**V0.1.0 Beta · Arc Testnet · read-only**
+**V0.2.0 Beta.0 candidate · Arc Testnet · read-only**
 
 - Console: [bertdao-console.vercel.app](https://bertdao-console.vercel.app)
 - Source: [bert-console-arc](https://github.com/Tenyokj/bert-console-arc)
 - Protocol dApp: [bertdao.vercel.app](https://bertdao.vercel.app)
 - Developer docs: [BERT Console guide](https://bertdao-docs.vercel.app/#bert-console)
 
-Public, read-only observability interface for BERT on Arc Testnet. It uses the existing V2.3 and V3.2 Graph Studio subgraphs plus an Arc RPC endpoint. It does not connect a wallet or submit transactions.
+Public, read-only observability interface for BERT on Arc Testnet. It supports V2.4 Funding, V3.2 Communities and V4 Sponsored Requests through Graph Studio and Arc RPC. It does not connect a wallet or submit transactions. See [Console 0.2.0 integration](./CONSOLE-0.2.0.md) for publication and Beta exit criteria.
 
 ## Features
 
 - Overview with protocol treasury, rounds, communities, recent proposals, funding-target and seven-day activity charts, a lifecycle map and indexer progress. The funding bars compare requested minimums from the latest 20 ideas; they do not show money raised. The activity bars count records from the loaded recent sample by UTC day, not all onchain events.
-- V2.3 explorer for ideas, rounds, milestone requests and grant payouts.
+- V2.4 explorer for ideas, rounds, milestone requests, grant payouts and transparent treasury accounting. V2.3 grant rules are retained; the release label does not rewrite historical rounds.
 - V3.2 explorer for communities, proposals, slate rounds, execution plans, reviews, members and withdrawals. Community details include Hub, Treasury and creator addresses.
-- Full data explorer for 28 indexed collections across both versions, including votes, pledges, refunds, validation, treasury actions and module sources. Each collection has on-demand pages of 25, current-page search, record inspection, address/transaction links, CSV export and a prefilled Query Studio link.
+- Data Explorer for 37 indexed collections across all three layers, including five V2.4 revenue collections and four V4 collections. Each collection has on-demand pages of 25, current-page search, record inspection, address/transaction links, CSV export and a prefilled Query Studio link. V4 state/events are scoped to the configured registry. Application scoping is bounded to fewer than 1,000 requests; above that limit, use a request-specific query rather than a silently truncated list.
 - Deployment directory with canonical proxy/contract addresses and current implementation addresses read from EIP-1967 slots, explorer links and pause status for operational V2 proxies.
 - Query Studio with starter queries, GraphQL formatting, JSON variables, `Ctrl/Command + Enter`, multi-collection table/JSON responses (20 rows per table page), copyable query and cURL, result export and local query history.
 - Live source health with Arc head block and indexed blocks. Data refreshes every three minutes while the tab is visible; the refresh button requests fresh data immediately.
@@ -35,8 +35,8 @@ The current Graph Studio **development** URLs are limited to 3,000 queries per d
 
 | Route | Purpose |
 | --- | --- |
-| `/api/summary` | Recent V2.3/V3.2 dashboard data with a shared cache. |
-| `/api/health` | Arc RPC and both indexer head blocks. |
+| `/api/summary` | Recent V2.4/V3.2 dashboard data with a shared cache; V4 overview uses `/api/v4` separately. |
+| `/api/health` | Arc RPC and all three indexer heads, errors and lag; V4 registry identity is checked. |
 | `/api/records` | Paginated Graph collections for Data Explorer. |
 | `/api/contracts` | Read-only proxy implementation and pause checks. |
 | `/api/graphql` | Bounded, read-only GraphQL queries from Query Studio. |
@@ -161,7 +161,7 @@ The dashboard uses short shared caches and a three-minute refresh cycle to respe
 ## Sources
 
 - Arc Testnet RPC: `https://arc-testnet.drpc.org`
-- V2.3: `https://api.studio.thegraph.com/query/1742046/bert-arc-testnet/v0.3.0`
+- V2.4: `https://api.studio.thegraph.com/query/1742046/bert-arc-testnet/v0.4.0`
 - V3.2: `https://api.studio.thegraph.com/query/1742046/bert-v-3-1-arc-testnet/v3.2.1`
 - Contract address references: [BERT Core deployment record](https://github.com/Tenyokj/bert-core-arc/blob/arc-usdc-migration/deployments/arc-testnet-v3.json)
 
@@ -212,7 +212,7 @@ The current V3 graph endpoint is **v3.2.1**, retaining original V3.1 Factory
 history alongside V3.2.0 and the V3.2.1 hotfix Factory. Labels identify the current Community Layer, not an
 upgrade of every indexed Community. Deployments lists all three modular generations, including live proxy implementation/admin reads.
 New V3.2 payments require fresh Admin quorum; original V3.1 Managers retain
-their earlier automatic-payment policy. Console remains **V0.1.0 Beta**.
+their earlier automatic-payment policy. Console release versions are independent of protocol contract versions.
 If Vercel already defines `BERT_V3_SUBGRAPH_URL`, update it to the v3.2.1
 endpoint and redeploy; explicit environment values override code defaults.
 

@@ -1,21 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { protocol } from "@/lib/protocol";
+import { graphSource } from "@/lib/graph-source";
+import type { SourceHealth } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
-
-type SourceHealth = {
-  ok: boolean;
-  latencyMs: number;
-  detail: string;
-  block: number | null;
-};
 
 async function check(
   label: string,
   endpoint: string,
   body: object,
-  fresh: boolean,
   isRpc = false,
+  identity?: { chainId: number; registry: string },
 ): Promise<SourceHealth> {
   const startedAt = Date.now();
   try {
@@ -23,9 +18,7 @@ async function check(
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(body),
-      ...(fresh
-        ? { cache: "no-store" as const }
-        : { next: { revalidate: 120 } }),
+      cache: "no-store",
       signal: AbortSignal.timeout(10_000),
     });
     if (!response.ok) throw new Error(`${label}: HTTP ${response.status}`);
@@ -38,6 +31,21 @@ async function check(
       ? Number.parseInt(result.result, 16)
       : Number(result.data?._meta?.block?.number);
     if (!Number.isFinite(block)) throw new Error("Invalid block response");
+    if (!isRpc && result.data?._meta?.hasIndexingErrors !== false)
+      throw new Error("Indexer reports errors or unknown indexing status");
+    if (identity) {
+      const index = result.data?.index;
+      if (
+        String(index?.chainId) !== String(identity.chainId) ||
+        String(index?.registry).toLowerCase() !==
+          identity.registry.toLowerCase() ||
+        index?.coverage !== "OBSERVED_EVENTS_ONLY"
+      ) {
+        throw new Error(
+          "V4 index identity or coverage does not match configuration",
+        );
+      }
+    }
     return {
       ok: true,
       latencyMs: Date.now() - startedAt,
@@ -56,34 +64,70 @@ async function check(
 
 export async function GET(request: NextRequest) {
   const fresh = request.nextUrl.searchParams.has("fresh");
-  const [rpc, v2, v3] = await Promise.all([
+  const graphBody = {
+    query: "{ _meta { block { number } hasIndexingErrors } }",
+  };
+  const [rpc, v2, v3, v4] = await Promise.all([
     check(
       "RPC",
       protocol.rpcUrl,
       { jsonrpc: "2.0", id: 1, method: "eth_blockNumber", params: [] },
-      fresh,
       true,
     ),
-    check(
-      "V2",
-      protocol.subgraphs.v2,
-      { query: "{ _meta { block { number } } }" },
-      fresh,
-    ),
-    check(
-      "V3.2",
-      protocol.subgraphs.v3,
-      { query: "{ _meta { block { number } } }" },
-      fresh,
-    ),
+    check("V2", protocol.subgraphs.v2, graphBody),
+    check("V3.2", protocol.subgraphs.v3, graphBody),
+    (async (): Promise<SourceHealth> => {
+      try {
+        const { endpoint, root } = graphSource("v4");
+        const chainId = protocol.chainId;
+        if (Number(process.env.BERT_V4_CHAIN_ID) !== chainId)
+          throw new Error("V4 must use the Console Arc Testnet chain");
+        const result = await check(
+          "V4",
+          endpoint,
+          {
+            query: `query V4Health { _meta { block { number } hasIndexingErrors } index: v4Index(id: "${chainId}:${root!.toLowerCase()}") { chainId registry coverage } }`,
+          },
+          false,
+          { chainId, registry: root! },
+        );
+        return { ...result, configured: true };
+      } catch (error) {
+        return {
+          ok: false,
+          block: null,
+          latencyMs: 0,
+          configured: false,
+          detail:
+            error instanceof Error
+              ? error.message
+              : "V4 configuration unavailable",
+        };
+      }
+    })(),
   ]);
+  // Reachability alone is not freshness. Do not mark a stalled index green.
+  for (const source of [v2, v3, v4]) {
+    if (
+      source.ok &&
+      source.block !== null &&
+      rpc.block !== null &&
+      Math.abs(rpc.block - source.block) > 128
+    ) {
+      source.ok = false;
+      source.detail =
+        source.block > rpc.block
+          ? "Indexer is ahead of the configured RPC; check source consistency"
+          : `Indexer lag: ${rpc.block - source.block} blocks`;
+    }
+  }
   return NextResponse.json(
-    { checkedAt: new Date().toISOString(), rpc, v2, v3 },
+    { checkedAt: new Date().toISOString(), rpc, v2, v3, v4 },
     {
       headers: {
         "Cache-Control": fresh
           ? "no-store"
-          : "public, s-maxage=120, stale-while-revalidate=120",
+          : "public, s-maxage=60, must-revalidate",
       },
     },
   );

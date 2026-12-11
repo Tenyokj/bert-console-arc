@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Kind, parse, visit } from "graphql";
-import { protocol, type DataSource } from "@/lib/protocol";
+import { type DataSource } from "@/lib/protocol";
+import { graphSource } from "@/lib/graph-source";
 
 const MAX_QUERY_LENGTH = 8_000;
 
@@ -12,11 +13,11 @@ export async function POST(request: NextRequest) {
   } | null;
   if (
     !body ||
-    (body.source !== "v2" && body.source !== "v3") ||
+    (body.source !== "v2" && body.source !== "v3" && body.source !== "v4") ||
     typeof body.query !== "string"
   ) {
     return NextResponse.json(
-      { error: "Provide a source (v2 or v3) and GraphQL query." },
+      { error: "Provide a source (v2, v3 or v4) and GraphQL query." },
       { status: 400 },
     );
   }
@@ -91,8 +92,8 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const endpoint = protocol.subgraphs[body.source];
   try {
+    const { endpoint } = graphSource(body.source);
     const response = await fetch(endpoint, {
       method: "POST",
       headers: { "content-type": "application/json" },

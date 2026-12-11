@@ -25,12 +25,18 @@ import {
   Terminal,
   Trash2,
 } from "lucide-react";
-import type { DataSource } from "@/lib/protocol";
+import { sourceLabels, type DataSource } from "@/lib/protocol";
 import { useProtocol } from "@/components/ProtocolProvider";
 import { Eyebrow } from "@/components/ui";
 import { queryPresets } from "@/lib/queryPresets";
 import { copyText } from "@/lib/clipboard";
-import { buildDatasetQuery, datasetById } from "@/lib/datasets";
+import {
+  buildDatasetQuery,
+  datasetById,
+  datasets,
+  V4_PUBLIC_REGISTRY,
+  V4_CHAIN_ID,
+} from "@/lib/datasets";
 
 type HistoryItem = {
   id: string;
@@ -186,7 +192,25 @@ export function GraphConsole() {
         const saved: unknown = JSON.parse(
           localStorage.getItem(STORAGE_KEY) ?? "[]",
         );
-        if (Array.isArray(saved)) setHistory(saved.slice(0, 12));
+        if (Array.isArray(saved)) {
+          setHistory(
+            saved
+              .filter(
+                (item): item is HistoryItem =>
+                  !!item &&
+                  typeof item === "object" &&
+                  typeof item.source === "string" &&
+                  Object.hasOwn(sourceLabels, item.source) &&
+                  typeof item.id === "string" &&
+                  typeof item.query === "string" &&
+                  typeof item.variables === "string" &&
+                  typeof item.at === "number" &&
+                  typeof item.duration === "number" &&
+                  typeof item.ok === "boolean",
+              )
+              .slice(0, 12),
+          );
+        }
       } catch {
         /* Storage may be disabled or contain stale data. */
       }
@@ -201,7 +225,10 @@ export function GraphConsole() {
     const timeout = window.setTimeout(() => {
       setSource(dataset.source);
       setQuery(buildDatasetQuery(dataset));
-      setVariables("{}");
+      setVariables(
+        dataset.id === "v4-applications" ? '{\n  "requests": []\n}' : "{}",
+      );
+      setVariablesOpen(dataset.id === "v4-applications");
       setView("json");
     }, 0);
     return () => window.clearTimeout(timeout);
@@ -222,7 +249,8 @@ export function GraphConsole() {
     if (!preset) return;
     setSource(preset.source);
     setQuery(preset.query);
-    setVariables("{}");
+    setVariables(preset.variables ?? "{}");
+    setVariablesOpen(!!preset.variables);
     setError(null);
     setResult(null);
     setResultText("");
@@ -386,9 +414,7 @@ export function GraphConsole() {
         <span className="studio-command-prompt">$</span>
         <span className="studio-command-method">POST</span>
         <code>/api/graphql</code>
-        <span className="studio-command-source">
-          {source === "v3" ? "V3.2 Community" : "V2.3 Funding"}
-        </span>
+        <span className="studio-command-source">{sourceLabels[source]}</span>
         <div>
           <button
             onClick={() => void copyTool("query", query)}
@@ -415,6 +441,25 @@ export function GraphConsole() {
           )}
         </div>
       </div>
+      {source === "v4" && (
+        <div className="inline-alert">
+          V4 starters target the public Arc Testnet registry{" "}
+          {V4_PUBLIC_REGISTRY} (chain {V4_CHAIN_ID}), not all deployments. Edit
+          the scope for another deployment. Observed events only; nullable state
+          is not zero, fees forwarded are not proof of Treasury payout, and
+          hashes are not retrieved briefs. Applications require the
+          request-scope query first, then its verified addresses in Query
+          Variables.
+        </div>
+      )}
+      {source === "v2" && (
+        <div className="inline-alert">
+          V2.4 revenue is event-derived, not total custody, APY or investor
+          ownership. Receiver discovery and observed transfers may cover only
+          partial history. Check policy-known and fee-base-observed flags before
+          interpreting amounts.
+        </div>
+      )}
       <div className="studio-layout">
         <aside className="studio-sidebar">
           <div className="studio-sidebar-title">
@@ -422,7 +467,7 @@ export function GraphConsole() {
             <span>EXPLORER</span>
           </div>
           <Link href="/explore" className="studio-schema-link">
-            <Layers3 size={15} /> Browse all 28 collections{" "}
+            <Layers3 size={15} /> Browse all {datasets.length} collections{" "}
             <ExternalLink size={13} />
           </Link>
           <div className="studio-sidebar-section">
@@ -432,28 +477,48 @@ export function GraphConsole() {
                 source === "v3" ? "source-option active" : "source-option"
               }
               onClick={() => selectPreset("v3-communities")}
+              aria-pressed={source === "v3"}
             >
               <span className="source-option-icon violet">
                 <Braces size={16} />
               </span>
               <span>
-                V3.2 Community<small>Community Layer</small>
+                {sourceLabels.v3}
+                <small>Community Layer</small>
               </span>
-              <i className={health?.v3.ok ? "small-dot ok" : "small-dot"} />
+              <i className={health?.v3?.ok ? "small-dot ok" : "small-dot"} />
             </button>
             <button
               className={
                 source === "v2" ? "source-option active" : "source-option"
               }
               onClick={() => selectPreset("v2-stats")}
+              aria-pressed={source === "v2"}
             >
               <span className="source-option-icon blue">
                 <Code2 size={16} />
               </span>
               <span>
-                V2.3 Funding<small>Funding Layer</small>
+                {sourceLabels.v2}
+                <small>Funding and revenue</small>
               </span>
-              <i className={health?.v2.ok ? "small-dot ok" : "small-dot"} />
+              <i className={health?.v2?.ok ? "small-dot ok" : "small-dot"} />
+            </button>
+            <button
+              className={
+                source === "v4" ? "source-option active" : "source-option"
+              }
+              onClick={() => selectPreset("v4-indexes")}
+              aria-pressed={source === "v4"}
+            >
+              <span className="source-option-icon blue">
+                <Layers3 size={16} />
+              </span>
+              <span>
+                {sourceLabels.v4}
+                <small>Observed sponsored execution</small>
+              </span>
+              <i className={health?.v4?.ok ? "small-dot ok" : "small-dot"} />
             </button>
           </div>
           <div className="studio-sidebar-section preset-section">
@@ -497,7 +562,7 @@ export function GraphConsole() {
                   }}
                 >
                   <span className={item.ok ? "small-dot ok" : "small-dot"} />
-                  {item.source.toUpperCase()} ·{" "}
+                  {sourceLabels[item.source]} ·{" "}
                   {new Date(item.at).toLocaleTimeString()}
                   <small>{item.duration}ms</small>
                 </button>
@@ -521,7 +586,7 @@ export function GraphConsole() {
               </div>
               <div className="editor-actions">
                 <span className="editor-source-label">
-                  {source === "v3" ? "V3.2" : "V2.3"}
+                  {sourceLabels[source]}
                 </span>
                 <button
                   type="button"
@@ -533,11 +598,10 @@ export function GraphConsole() {
                 <button
                   type="button"
                   onClick={() => {
-                    setQuery(
-                      queryPresets.find((item) => item.source === source)
-                        ?.query ?? "",
+                    const preset = queryPresets.find(
+                      (item) => item.source === source,
                     );
-                    setVariables("{}");
+                    if (preset) selectPreset(preset.id);
                   }}
                   title="Reset query"
                 >

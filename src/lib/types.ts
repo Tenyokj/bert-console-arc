@@ -3,12 +3,14 @@ export type SourceHealth = {
   latencyMs: number;
   detail: string;
   block: number | null;
+  configured?: boolean;
 };
 export type Health = {
   checkedAt: string;
   rpc: SourceHealth;
   v2: SourceHealth;
   v3: SourceHealth;
+  v4: SourceHealth;
 };
 export type Meta = {
   block: { number: number; timestamp?: number | null };

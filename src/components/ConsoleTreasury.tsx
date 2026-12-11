@@ -45,7 +45,10 @@ export function ConsoleTreasury() {
   }, [key, round]);
   const current = result?.key === key ? result : undefined;
   return (
-    <section className="surface-panel treasury-section" aria-label="Live FundingPool accounting">
+    <section
+      className="surface-panel treasury-section"
+      aria-label="Live FundingPool accounting"
+    >
       <form
         className="revenue-controls"
         onSubmit={(event) => {

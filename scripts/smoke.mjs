@@ -11,7 +11,7 @@ try {
   desktop.on("pageerror", (error) => errors.push(error.message));
   await desktop.goto(baseUrl, { waitUntil: "domcontentloaded" });
   await desktop.getByText("All data sources connected").first().waitFor({ timeout: 20_000 });
-  await desktop.getByRole("link", { name: "V2.3 Funding" }).waitFor();
+  await desktop.getByRole("link", { name: "V2.4 Funding" }).waitFor();
   assert.equal((await desktop.locator(".topbar-title").textContent())?.trim(), "Overview");
   await desktop.getByRole("button", { name: "Collapse navigation" }).click();
   await desktop.waitForFunction(() => document.querySelector(".sidebar")?.getBoundingClientRect().width < 100);
@@ -32,7 +32,7 @@ try {
   assert.ok(Math.abs(heroCanvas.mountHeight - heroCanvas.canvasHeight) < 2, "Retina canvas must match hero height");
   await retina.close();
 
-  await desktop.getByRole("link", { name: "V2.3 Funding" }).click();
+  await desktop.getByRole("link", { name: "V2.4 Funding" }).click();
   await desktop.getByRole("heading", { name: "Funding explorer" }).waitFor();
   const ideaId = (await desktop.locator(".data-table tbody tr td").first().textContent())?.trim();
   assert.ok(ideaId, "Expected at least one indexed idea");
@@ -76,7 +76,7 @@ try {
   await desktop.getByRole("dialog", { name: "Record inspector" }).waitFor();
   await desktop.getByRole("button", { name: "Copy JSON" }).click();
   await desktop.getByRole("button", { name: "Close record inspector" }).click();
-  await desktop.getByRole("button", { name: "V2.3 Funding" }).click();
+  await desktop.getByRole("button", { name: "V2.4 Funding" }).click();
   await desktop.getByText("TEST IDEA 12.10.26").first().waitFor();
   await desktop.locator(".ledger-group-toggle", { hasText: "Voting" }).click();
   await desktop.getByRole("button", { name: "Pledge refunds" }).click();
