@@ -57,15 +57,41 @@ findings. 28 reader/dependency tests and production build/lint pass locally; thi
 is not a zero-vulnerability claim. See the
 [patch evidence](https://github.com/Tenyokj/bert-core-arc/blob/arc-usdc-migration/docs/V4-DEPENDENCY-PATCH-2026-12-10.md).
 
-V4 is local candidate functionality, not a publicly deployed service. `/requests`
-is a separate read-only view; existing V2/V3 Data Explorer, Query Studio and shared
-health are unchanged. No wallet, relayer or transaction submission is added.
+V4 infrastructure was deployed on Arc Testnet on 11 December 2026: all 14
+creation receipts, runtime bytecode and wiring were checked by the Core rollout
+verifier. The separate Graph deployment is
+`QmVikXzBPzhpNrXLXNS2eb23EPBaftMv7UGWVF34uVVumi`.
+This Console source remains a publication candidate until its configuration and
+preview are reviewed; infrastructure deployment is not full user-flow acceptance.
+`/requests` is a separate read-only view; existing V2/V3 Data Explorer, Query Studio
+and shared health are unchanged. No wallet, relayer or transaction submission is added.
 
 Configure all four server-side variables together: `BERT_V4_SUBGRAPH_URL`,
 `BERT_V4_RPC_URL`, `BERT_V4_REGISTRY_ADDRESS`, `BERT_V4_CHAIN_ID`.
 There are deliberately no guessed public V4 defaults. Empty configuration returns
 503 with an explicit unavailable state, not zero activity. Arc requires HTTPS and
 chain 5042002; loopback HTTP is permitted only for local chain 31337.
+
+### Verified Arc Testnet Configuration
+
+Set these four variables on the Console Vercel project, then redeploy the
+intended preview. Keep existing V2/V3 configuration unchanged:
+
+```dotenv
+BERT_V4_SUBGRAPH_URL=https://api.studio.thegraph.com/query/1742046/bert-v-4-arc-testnet/v4.0.0
+BERT_V4_RPC_URL=https://arc-testnet.drpc.org
+BERT_V4_REGISTRY_ADDRESS=0xB8Fe319064978bf88C008AeAEEE28d00D7271102
+BERT_V4_CHAIN_ID=5042002
+```
+
+On 11 December the actual `readV4Index` reader returned `verified` at indexed
+block **76749614**, hash
+`0xa1efea3c13ef4dae00a107b2288fa145ac2ab2712acff0a058dc9635d28499ec`,
+with RPC head 76749619, no indexing errors, zero observed requests/completions
+and two observed infrastructure events. The endpoint deployment CID matched the
+Studio deployment above. This is a dated empty-index/read-path check, not a
+completed-order pilot, source verification on ArcScan or mainnet approval.
+Recheck `/api/v4` and `/requests` on the configured preview before publication.
 
 The separate `subgraph-v4` in the frontend candidate discovers contracts from the
 configured root registry, Community directory and fee router. Start blocks define

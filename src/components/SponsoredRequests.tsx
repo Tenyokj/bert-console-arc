@@ -52,9 +52,9 @@ export function SponsoredRequests() {
             To reviewed delivery.
           </h1>
           <p>
-            Read-only requests, applications and milestone history. V4 is a
-            local candidate until a separately verified public rollout. Nothing
-            here signs transactions.
+            Read-only requests, applications and milestone history from the
+            configured deployment, checked against its index and canonical RPC
+            state. Nothing here signs transactions.
           </p>
           <button
             className="secondary-button"
