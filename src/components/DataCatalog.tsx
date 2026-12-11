@@ -31,7 +31,7 @@ import {
   formatCount,
   formatDate,
 } from "@/lib/format";
-import { protocol } from "@/lib/protocol";
+import { protocol, sourceLabels } from "@/lib/protocol";
 import {
   Address,
   EmptyPanel,
@@ -277,6 +277,7 @@ function RecordDrawer({
               select: "id",
             } as DatasetColumn,
             ...dataset.columns.filter((column) => column.key !== "id"),
+            ...(dataset.details ?? []),
           ].map((column) => {
             const value = getValue(record, column.key);
             return (
@@ -353,11 +354,7 @@ function DatasetViewer({
     <section className="ledger-main surface-panel">
       <div className="ledger-dataset-head">
         <div>
-          <Eyebrow>
-            {dataset.source === "v2"
-              ? "FUNDING LAYER · V2.3"
-              : "COMMUNITY LAYER · V3.2"}
-          </Eyebrow>
+          <Eyebrow>{sourceLabels[dataset.source]}</Eyebrow>
           <h2>
             {dataset.label}
             <span>.</span>
@@ -402,6 +399,14 @@ function DatasetViewer({
         <div className="inline-alert">
           The indexer reports indexing errors. Verify records against Arc
           explorer.
+        </div>
+      )}
+      {dataset.source === "v4" && (
+        <div className="inline-alert">
+          Observed events only, not complete history or Treasury income.
+          Contract state is end-of-event-block, not per-log intermediate state.
+          Null values are unknown, not zero. Studio starters use the reviewed
+          public registry; API records use the configured registry.
         </div>
       )}
       {error ? (
@@ -458,7 +463,9 @@ function DatasetViewer({
           description={
             records.length
               ? "Clear the search or move to another page."
-              : "This is a real empty result. Once the corresponding onchain action happens, records will appear here."
+              : dataset.source === "v4"
+                ? "No records returned for this registry and observed index coverage. This does not establish that no onchain activity occurred. Applications require root-verified request discovery."
+                : "No records returned within the indexer's observed coverage. This is not proof of no onchain activity."
           }
         />
       )}
@@ -539,9 +546,9 @@ export function DataCatalog() {
             Explore every layer<span>.</span>
           </h1>
           <p>
-            Follow the full BERT event and state model, from funding pledges to
-            community execution and validator decisions. Every row is indexed
-            from Arc Testnet.
+            Follow indexed funding, revenue, community governance and V4
+            sponsored execution on Arc Testnet. Coverage depends on each
+            indexer&apos;s observed history.
           </p>
         </div>
         <div className="ledger-hero-count">
@@ -552,23 +559,25 @@ export function DataCatalog() {
       </div>
       <div className="ledger-highlights">
         <div>
-          <span>FUNDING · V2.3</span>
+          <span>{sourceLabels.v2}</span>
           <strong>
             {datasets.filter((item) => item.source === "v2").length}
           </strong>
           <small>collections</small>
         </div>
         <div>
-          <span>COMMUNITY · V3.2</span>
+          <span>{sourceLabels.v3}</span>
           <strong>
             {datasets.filter((item) => item.source === "v3").length}
           </strong>
           <small>collections</small>
         </div>
         <div>
-          <span>QUERY MODE</span>
-          <strong>Live</strong>
-          <small>read only</small>
+          <span>{sourceLabels.v4}</span>
+          <strong>
+            {datasets.filter((item) => item.source === "v4").length}
+          </strong>
+          <small>collections</small>
         </div>
       </div>
       <div className="ledger-layout">
@@ -577,18 +586,30 @@ export function DataCatalog() {
             <span>DATA CATALOG</span>
             <small>{datasets.length} indexed collections</small>
           </div>
-          <div className="ledger-source-tabs">
+          <div
+            className="ledger-source-tabs"
+            style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}
+          >
             <button
               className={source === "v3" ? "active" : ""}
+              aria-pressed={source === "v3"}
               onClick={() => select("v3-communities")}
             >
               V3.2 <span>Community</span>
             </button>
             <button
               className={source === "v2" ? "active" : ""}
+              aria-pressed={source === "v2"}
               onClick={() => select("v2-ideas")}
             >
-              V2.3 <span>Funding</span>
+              V2.4 <span>Funding</span>
+            </button>
+            <button
+              className={source === "v4" ? "active" : ""}
+              aria-pressed={source === "v4"}
+              onClick={() => select("v4-indexes")}
+            >
+              V4 <span>Sponsored</span>
             </button>
           </div>
           <label className="ledger-sidebar-search">
@@ -652,7 +673,8 @@ export function DataCatalog() {
       <p className="ledger-disclaimer">
         Showing 25 records per page, ordered by the collection&apos;s latest
         indexed field. Search and CSV export apply to the current page; use
-        Query Studio for custom filters and complete history.
+        Query Studio for custom filters. Records reflect observed indexer
+        coverage, not necessarily complete history.
       </p>
     </div>
   );

@@ -18,6 +18,8 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { useProtocol } from "@/components/ProtocolProvider";
+import { V4Overview } from "@/components/V4Overview";
+import { datasets } from "@/lib/datasets";
 
 const HeroLogo3D = dynamic(() => import("@/components/HeroLogo3D"), {
   ssr: false,
@@ -43,7 +45,8 @@ export function Dashboard() {
   const { health, summary, loading, error } = useProtocol();
   const v2 = summary?.v2.data;
   const v3 = summary?.v3.data;
-  const healthy = !!health && health.rpc.ok && health.v2.ok && health.v3.ok;
+  const healthy =
+    !!health && health.rpc.ok && health.v2.ok && health.v3.ok && health?.v4?.ok;
   const latestProposals = v3?.communityProposals.slice(0, 4) ?? [];
   const latestIdeas = v2?.ideas.slice(0, 4) ?? [];
   const capitalTargets = [...(v2?.ideas ?? [])]
@@ -101,7 +104,8 @@ export function Dashboard() {
           </h1>
           <p>
             Follow BERT&apos;s funding rounds, community governance and
-            execution milestones as they appear on Arc Testnet.
+            execution milestones and V4 sponsored requests as they appear on Arc
+            Testnet.
           </p>
           <div className="hero-actions">
             <Link className="primary-button" href="/explore">
@@ -140,10 +144,11 @@ export function Dashboard() {
       {error && (
         <div className="inline-alert">Could not refresh all data: {error}</div>
       )}
+      <V4Overview />
       <section className="stats-grid" aria-label="Protocol metrics">
         <div className="metric-card">
           <div className="metric-top">
-            <span>V2.3 / FUNDING</span>
+            <span>V2.4 / FUNDING</span>
             <span className="metric-icon blue">
               <CircleDollarSign size={18} />
             </span>
@@ -163,7 +168,7 @@ export function Dashboard() {
         </div>
         <div className="metric-card">
           <div className="metric-top">
-            <span>V2.3 / ROUNDS</span>
+            <span>V2.4 / ROUNDS</span>
             <span className="metric-icon violet">
               <Layers3 size={18} />
             </span>
@@ -322,7 +327,7 @@ export function Dashboard() {
           description="Jump from a high-level signal to the underlying indexed records."
           action={
             <Link href="/explore" className="subtle-link">
-              All 28 collections <ChevronRight size={15} />
+              All {datasets.length} collections <ChevronRight size={15} />
             </Link>
           }
         />
@@ -403,7 +408,7 @@ export function Dashboard() {
                 {
                   key: "v2",
                   label: "Funding indexer",
-                  sub: "V2.3 · Graph Studio",
+                  sub: "V2.4 · Graph Studio",
                   icon: CircleDollarSign,
                 },
                 {
@@ -411,6 +416,12 @@ export function Dashboard() {
                   label: "Community indexer",
                   sub: "V3.2 · Graph Studio",
                   icon: Blocks,
+                },
+                {
+                  key: "v4",
+                  label: "Sponsored requests indexer",
+                  sub: "V4 · Graph Studio",
+                  icon: Layers3,
                 },
               ] as const
             ).map(({ key, label, sub, icon: Icon }) => {
@@ -500,7 +511,7 @@ export function Dashboard() {
         <SectionHeader
           eyebrow="FUNDING LAYER"
           title="Latest ideas"
-          description="Explore proposals recorded by the V2.3 indexer."
+          description="Explore proposals recorded by the V2.4 indexer."
           action={
             <Link href="/funding" className="subtle-link">
               Explore funding <ChevronRight size={15} />
@@ -565,8 +576,8 @@ export function Dashboard() {
         <span>
           <strong>Go deeper into the protocol</strong>
           <small>
-            Browse all 28 indexed V2.3 and V3.2 collections with filters,
-            pagination and export.
+            Browse {datasets.length} indexed V2.4, V3.2 and V4 collections with
+            filters, pagination and export.
           </small>
         </span>
         <ArrowRight size={19} />

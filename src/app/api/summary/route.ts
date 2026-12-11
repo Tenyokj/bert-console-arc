@@ -56,15 +56,13 @@ const V3_QUERY = `{
   }
 }`;
 
-async function query(endpoint: string, graphQuery: string, fresh: boolean) {
+async function query(endpoint: string, graphQuery: string) {
   try {
     const response = await fetch(endpoint, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ query: graphQuery }),
-      ...(fresh
-        ? { cache: "no-store" as const }
-        : { next: { revalidate: 120 } }),
+      cache: "no-store",
       signal: AbortSignal.timeout(12_000),
     });
     const result = await response.json();
@@ -85,8 +83,8 @@ async function query(endpoint: string, graphQuery: string, fresh: boolean) {
 export async function GET(request: NextRequest) {
   const fresh = request.nextUrl.searchParams.has("fresh");
   const [v2, v3] = await Promise.all([
-    query(protocol.subgraphs.v2, V2_QUERY, fresh),
-    query(protocol.subgraphs.v3, V3_QUERY, fresh),
+    query(protocol.subgraphs.v2, V2_QUERY),
+    query(protocol.subgraphs.v3, V3_QUERY),
   ]);
   return NextResponse.json(
     { checkedAt: new Date().toISOString(), v2, v3 },

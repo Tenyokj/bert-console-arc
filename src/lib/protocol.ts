@@ -1,4 +1,18 @@
+import { v4Deployments } from "./v4-deployments";
+
+export const sourceLabels = {
+  v2: "V2.4 Funding",
+  v3: "V3.2 Communities",
+  v4: "V4 Requests",
+} as const;
+
 export const monitoredProxies = [
+  {
+    label: "V4 snapshot CommunityFactory (new communities)",
+    address: "0x5bc6651CBa454EC5511e7b6ba16c55e562b37E20",
+    group: "V4 snapshot extension",
+    pausable: false,
+  },
   {
     label: "V3.2.1 CommunityFactory",
     address: "0x23E023E0D8B3436319BC6e5e72615Bc7A0c6234E",
@@ -20,25 +34,25 @@ export const monitoredProxies = [
   {
     label: "V2 FundingPool",
     address: "0x5eDdccd772a9E0F079cC6646b529C20e3D46e585",
-    group: "V2.3",
+    group: "V2.4",
     pausable: true,
   },
   {
     label: "V2 VotingSystem",
     address: "0xD008fC96902A9680FF77305881Ad6C6C075e7a68",
-    group: "V2.3",
+    group: "V2.4",
     pausable: true,
   },
   {
     label: "V2 IdeaRegistry",
     address: "0xE6563acfdc194Ba3861EfD928Bd8B1B33a5D29d5",
-    group: "V2.3",
+    group: "V2.4",
     pausable: false,
   },
   {
     label: "V2 GrantManager",
     address: "0xA110baB4562d59d8bb7eDA4a05E53F40c678ccB2",
-    group: "V2.3",
+    group: "V2.4",
     pausable: true,
   },
   {
@@ -56,13 +70,13 @@ export const monitoredProxies = [
   {
     label: "VoterProgression",
     address: "0xF6EB65957bb5e363FCD6B84AAdf76E41Ba754E14",
-    group: "V2.3",
+    group: "V2.4",
     pausable: false,
   },
   {
     label: "ReputationSystem",
     address: "0x3594C46983460733F6470f7b61De2f3bB2918a81",
-    group: "V2.3",
+    group: "V2.4",
     pausable: false,
   },
 ] as const;
@@ -74,10 +88,11 @@ export const protocol = {
   subgraphs: {
     v2:
       process.env.BERT_V2_SUBGRAPH_URL ??
-      "https://api.studio.thegraph.com/query/1742046/bert-arc-testnet/v0.3.0",
+      "https://api.studio.thegraph.com/query/1742046/bert-arc-testnet/v0.4.0",
     v3:
       process.env.BERT_V3_SUBGRAPH_URL ??
       "https://api.studio.thegraph.com/query/1742046/bert-v-3-1-arc-testnet/v3.2.1",
+    v4: process.env.BERT_V4_SUBGRAPH_URL || null,
   },
   links: {
     explorer: "https://testnet.arcscan.app",
@@ -87,9 +102,20 @@ export const protocol = {
     consoleSource: "https://github.com/Tenyokj/bert-console-arc",
     graphV2: "https://thegraph.com/studio/subgraph/bert-arc-testnet",
     graphV3: "https://thegraph.com/studio/subgraph/bert-v-3-1-arc-testnet",
+    graphV4: "https://thegraph.com/studio/subgraph/bert-v-4-arc-testnet",
   },
   contracts: [
     ...monitoredProxies,
+    ...v4Deployments.filter(
+      (item) =>
+        item.address.toLowerCase() !==
+        "0x5bc6651cba454ec5511e7b6ba16c55e562b37e20",
+    ),
+    {
+      label: "ProtocolRevenueTreasury (V2.4 / V4 fee destination)",
+      address: "0xeCF9D2fD1914D1aFa124498931fdAA976D4e143b",
+      group: "V2.4 Revenue",
+    },
     {
       label: "V3.2.1 TreasuryDeployer",
       address: "0x5D11c6780FA89aF62b7A0B28ca502aaBBE81D11d",
@@ -193,4 +219,4 @@ export const protocol = {
   ],
 } as const;
 
-export type DataSource = "v2" | "v3";
+export type DataSource = keyof typeof sourceLabels;

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { consoleVersionLabel } from "@/lib/version";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -31,7 +32,7 @@ import { useProtocol } from "@/components/ProtocolProvider";
 
 const nav = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
-  { href: "/funding", label: "V2.3 Funding", icon: Wallet },
+  { href: "/funding", label: "V2.4 Funding", icon: Wallet },
   { href: "/communities", label: "V3.2 Communities", icon: Boxes },
   { href: "/requests", label: "V4 Requests", icon: FileText },
   { href: "/explore", label: "Data Explorer", icon: Database },
@@ -45,7 +46,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const { health, summary, refreshing, refresh } = useProtocol();
-  const online = !!health && health.rpc.ok && health.v2.ok && health.v3.ok;
+  const online =
+    !!health && health.rpc.ok && health.v2.ok && health.v3.ok && health?.v4?.ok;
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -209,9 +211,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span>V3 Indexer</span>
             <b>{health?.v3.ok ? "Online" : health ? "Offline" : "Checking"}</b>
           </div>
+          <div className="side-bottom-row" title={health?.v4?.detail}>
+            <span>V4 Indexer</span>
+            <b>
+              {health?.v4?.ok
+                ? "Online"
+                : !health
+                  ? "Checking"
+                  : health?.v4?.configured === false
+                    ? "Not configured"
+                    : "Degraded"}
+            </b>
+          </div>
         </div>
         <div className="side-credit">
-          BERT CONSOLE <span>V0.1.0 BETA</span>
+          BERT CONSOLE <span>{consoleVersionLabel}</span>
         </div>
       </aside>
       <div className="main-column">

@@ -6,6 +6,7 @@ import {
   Blocks,
   CalendarClock,
   CircleDollarSign,
+  FileText,
   Filter,
   ChevronLeft,
   ChevronRight,
@@ -31,6 +32,7 @@ import {
 import { formatCount, formatDate, relativeTime } from "@/lib/format";
 import { protocol } from "@/lib/protocol";
 import { ConsoleTreasury } from "@/components/ConsoleTreasury";
+import { v4Deployments } from "@/lib/v4-deployments";
 
 type LiveContractState = {
   checkedAt: string;
@@ -232,7 +234,7 @@ export function FundingPage() {
   return (
     <div className="page-enter funding-page">
       <PageTitle
-        overline="FUNDING LAYER · V2.3"
+        overline="FUNDING LAYER · V2.4"
         title="Funding intelligence"
         description="Track ideas, voting rounds, grant releases and backer milestones from the public indexer."
         icon={CircleDollarSign}
@@ -1126,8 +1128,10 @@ export function CommunitiesPage() {
               <Address value={selectedCommunity.creator} />
             </div>
             <div className="detail-row">
-              <span>Factory</span>
-              <Address value={protocol.contracts[0].address} />
+              <span>Factory origin</span>
+              <span className="muted">
+                Inspect the Hub; origins differ by deployment
+              </span>
             </div>
             <h3>Recent indexed activity</h3>
             <div className="detail-row">
@@ -1212,9 +1216,22 @@ export function DeploymentsPage() {
   const contracts = [
     ...protocol.contracts.map((item) => ({
       ...item,
-      kind: "Proxy / contract",
+      kind:
+        v4Deployments.find(
+          (entry) => entry.address.toLowerCase() === item.address.toLowerCase(),
+        )?.kind ??
+        ("pausable" in item
+          ? "Proxy"
+          : item.label.includes("library")
+            ? "Library"
+            : "Immutable contract"),
     })),
-    ...implementationRows,
+    ...implementationRows.filter(
+      (item) =>
+        !protocol.contracts.some(
+          (entry) => entry.address.toLowerCase() === item.address.toLowerCase(),
+        ),
+    ),
   ].filter((item) =>
     `${item.label} ${item.address} ${item.group} ${item.kind}`
       .toLowerCase()
@@ -1223,7 +1240,7 @@ export function DeploymentsPage() {
   return (
     <div className="page-enter deployments-page">
       <PageTitle
-        overline="VERIFIED REFERENCES"
+        overline="PUBLIC DEPLOYMENT REFERENCES"
         title="Deployment registry"
         description="Addresses, indexer endpoints and network information in one place."
         icon={ShieldCheck}
@@ -1247,7 +1264,7 @@ export function DeploymentsPage() {
             <span className="metric-icon blue">
               <CircleDollarSign size={21} />
             </span>
-            <strong>V2.3 Funding</strong>
+            <strong>V2.4 Funding</strong>
             <p>
               Indexed block {formatCount(summary?.v2.data?._meta.block.number)}
             </p>
@@ -1269,6 +1286,39 @@ export function DeploymentsPage() {
           <a href={protocol.links.graphV3} target="_blank" rel="noreferrer">
             Graph Studio <ArrowUpRight size={15} />
           </a>
+        </div>
+        <div className="deployment-source-card">
+          <div>
+            <span className="metric-icon violet">
+              <FileText size={21} />
+            </span>
+            <strong>V4 Sponsored requests</strong>
+            <p>Indexed block {formatCount(health?.v4?.block)}</p>
+            <StateBadge
+              label={
+                health?.v4?.ok
+                  ? "Connected"
+                  : (health?.v4?.detail ?? "Checking")
+              }
+              tone={health?.v4?.ok ? "success" : "warning"}
+            />
+          </div>
+          <a href={protocol.links.graphV4} target="_blank" rel="noreferrer">
+            Graph Studio <ArrowUpRight size={15} />
+          </a>
+        </div>
+      </div>
+      <div className="helper-callout">
+        <ShieldCheck size={20} />
+        <div>
+          <strong>V2.4 accounting, V4 isolation</strong>
+          <p>
+            RevenueTreasury holds earned revenue separately from Pool custody.
+            V2.3 grant rules remain for existing rounds. V4 order contracts are
+            immutable; only its separate snapshot Factory is a proxy. Older
+            Factories and Communities are unchanged. This directory is not an
+            explorer source-verification or security-audit claim.
+          </p>
         </div>
       </div>
       <section className="surface-panel live-contract-panel">
@@ -1397,9 +1447,9 @@ export function DeploymentsPage() {
         <div>
           <strong>Public data sources</strong>
           <p>
-            Both subgraphs run in Graph Studio. The overview refreshes every 3
-            minutes; indexing can lag behind the chain head. Contract state is
-            read separately from Arc RPC.
+            Three indexers are supported in Graph Studio. The overview refreshes
+            every 3 minutes; indexing can lag behind the chain head. Contract
+            state is read separately from Arc RPC.
           </p>
         </div>
       </div>

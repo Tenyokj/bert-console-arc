@@ -1,4 +1,9 @@
 import type { DataSource } from "@/lib/protocol";
+import {
+  buildDatasetQuery,
+  buildV4RequestScopeQuery,
+  datasetById,
+} from "@/lib/datasets";
 
 export type QueryPreset = {
   id: string;
@@ -6,6 +11,7 @@ export type QueryPreset = {
   description: string;
   source: DataSource;
   query: string;
+  variables?: string;
 };
 
 export const queryPresets: QueryPreset[] = [
@@ -64,5 +70,39 @@ export const queryPresets: QueryPreset[] = [
     source: "v2",
     query:
       "query Rounds {\n  rounds(first: 10, orderBy: id, orderDirection: desc) {\n    id\n    active\n    settled\n    totalPledged\n    winningIdeaId\n    backerMilestones\n  }\n}",
+  },
+  ...[
+    ["v2-revenue-state", "Policy, accruals and pending revenue"],
+    ["v2-revenue-rounds", "Per-round fee base and treasury policy"],
+    ["v2-revenue-receivers", "Receiver discovery and observed transfers"],
+    ["v2-revenue-beneficiaries", "Payee shares and observed releases"],
+    ["v2-revenue-events", "Revenue events with log provenance"],
+    ["v4-indexes", "Public registry observed-only counters"],
+    ["v4-contract-states", "Event-block state; nullable RPC reads"],
+    ["v4-events", "Root-scoped typed ABI event parameters"],
+  ].map(([id, description]): QueryPreset => {
+    const dataset = datasetById.get(id)!;
+    return {
+      id,
+      label: dataset.label,
+      description,
+      source: dataset.source,
+      query: buildDatasetQuery(dataset, 0, 10),
+    };
+  }),
+  {
+    id: "v4-request-scope",
+    label: "Application request scope",
+    description: "Step 1: discover root-verified request addresses",
+    source: "v4",
+    query: `# Public Arc Testnet registry only, not all V4 deployments.\n# Paginate skip by 1000 until requests is empty. Use addresses in the applications starter.\n${buildV4RequestScopeQuery()}`,
+  },
+  {
+    id: "v4-applications",
+    label: "Request applications",
+    description: "Step 2: set requests from the scope query in Variables",
+    source: "v4",
+    query: buildDatasetQuery(datasetById.get("v4-applications")!, 0, 10),
+    variables: '{\n  "requests": []\n}',
   },
 ];

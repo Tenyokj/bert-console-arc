@@ -3362,7 +3362,8 @@ body {
   letter-spacing: -0.03em;
 }
 .sidebar {
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   transition:
     flex-basis 0.34s cubic-bezier(0.2, 0.75, 0.25, 1),
     padding 0.34s;

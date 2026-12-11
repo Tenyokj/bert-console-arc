@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { FundingPage } from "@/components/ExplorerPages";
 
 export const metadata: Metadata = {
-  title: "V2.3 Funding",
+  title: "V2.4 Funding",
   description:
-    "Explore indexed BERT V2.3 ideas, rounds, pledges and grant execution on Arc Testnet.",
+    "Explore BERT V2.4 treasury accounting, ideas, rounds and grant execution on Arc Testnet.",
   alternates: { canonical: "/funding" },
 };
 
