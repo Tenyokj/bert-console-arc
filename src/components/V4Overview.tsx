@@ -109,9 +109,9 @@ export function V4Overview() {
             <span>Block {data.block.toLocaleString("en-US")}</span>
           </div>
           <p className="muted">
-            Zero requests means no orders have been observed for this registry
-            yet. It is not a completed public delivery pilot. Treasury
-            beneficiary releases are not V4-specific payouts.
+            These counters describe observed records, not an audit or proof of
+            delivery quality. A completed escrow does not prove every credit
+            was withdrawn. Treasury beneficiary releases are not V4-specific payouts.
           </p>
         </>
       )}
