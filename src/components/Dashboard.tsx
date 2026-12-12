@@ -389,7 +389,7 @@ export function Dashboard() {
           <SectionHeader
             eyebrow="LIVE INDEXERS"
             title="Network pulse"
-            description="Latest blocks reported by Arc and both BERT subgraphs."
+            description="Latest blocks reported by Arc and the three BERT subgraphs."
             action={
               <Link href="/deployments" className="subtle-link">
                 View deployments <ChevronRight size={15} />
@@ -557,7 +557,7 @@ export function Dashboard() {
             Ask the data.
           </h2>
           <p>
-            Use templates or write your own GraphQL query across both versions.
+            Use templates or write your own GraphQL query across all three layers.
           </p>
         </div>
         <Link href="/console">

@@ -1,6 +1,7 @@
 # Console 0.2.0 Beta.0
 
-Status: integration candidate, not an automatic production publication.
+Status: published on Arc Testnet; public version and V4 data checked on
+12 December 2026. Console versioning is independent of protocol releases.
 
 ## Coverage
 
@@ -32,17 +33,16 @@ No arbitrary caller-supplied upstream URL is accepted.
 
 ## Publication
 
-Review this branch in Preview before merging. Existing Production environment
+For subsequent changes, review Preview before merging. Existing Production environment
 variables override code defaults; the V2 endpoint must support the V2.4 revenue
 schema (`bert-arc-testnet/v0.4.0`). Keep the four V4 values configured together:
 `BERT_V4_SUBGRAPH_URL`, `BERT_V4_RPC_URL`, `BERT_V4_REGISTRY_ADDRESS`,
 `BERT_V4_CHAIN_ID`. Their reviewed Arc values are in README. None is a private key.
 Do not expose Graph deployment keys to the browser or commit environment files.
 
-The frontend's `subgraph-v4` directory currently lives on the separately reviewed
-`feat/v4-client-foundation` branch / PR #63 in `bert-front-arc`. Its absence from
-that repository's default branch does not mean the indexer is absent or that this
-Console should redeploy it. Do not merge the unfinished dApp just to publish a folder.
+The frontend's `subgraph-v4` directory is published on `arc-front-migration`
+after frontend PR63 merged. It has its own Graph Studio deployment and is not
+redeployed by Console. Keep its reviewed roots and start blocks separate from V2/V3.
 
 ## Versioning And Beta
 

@@ -2,7 +2,7 @@
 
 # BERT Console
 
-**V0.2.0 Beta.0 candidate · Arc Testnet · read-only**
+**V0.2.0 Beta.0 · published on Arc Testnet · read-only**
 
 - Console: [bertdao-console.vercel.app](https://bertdao-console.vercel.app)
 - Source: [bert-console-arc](https://github.com/Tenyokj/bert-console-arc)
@@ -44,12 +44,13 @@ The current Graph Studio **development** URLs are limited to 3,000 queries per d
 
 UI routes are `/`, `/funding`, `/communities`, `/explore`, `/deployments`, `/console` and `/requests`. Source URLs and contract addresses are in `src/lib/protocol.ts`; page metadata, sitemap and robots point to `https://bertdao-console.vercel.app`.
 
-## V4 Candidate Index
+## V4 Published Index
 
-Current cross-repository acceptance and open dependency-security gates are tracked
-in [Core final candidate acceptance](https://github.com/Tenyokj/bert-core-arc/blob/arc-usdc-migration/docs/V4-FINAL-CANDIDATE.md).
-Local browser/indexer evidence is not public rollout authorization or a clean npm
-audit. These candidate documents are published with the reviewed Core PR.
+Current publication and acceptance are tracked in the
+[Core Arc release record](https://github.com/Tenyokj/bert-core-arc/blob/arc-usdc-migration/docs/V4-ARC-TESTNET-RELEASE.md)
+and [acceptance scope](https://github.com/Tenyokj/bert-core-arc/blob/arc-usdc-migration/docs/V4-ARC-ACCEPTANCE.md).
+The 10 December final-candidate report remains dated historical evidence, not the
+current publication status or a clean npm audit.
 
 The 10 December transport/build patch uses Viem 2.58.11, cross-spawn 7.1.1 and
 ws 8.23.1. Console audit now reports 0 Critical / 0 High / 7 Moderate package
@@ -61,10 +62,11 @@ V4 infrastructure was deployed on Arc Testnet on 11 December 2026: all 14
 creation receipts, runtime bytecode and wiring were checked by the Core rollout
 verifier. The separate Graph deployment is
 `QmVikXzBPzhpNrXLXNS2eb23EPBaftMv7UGWVF34uVVumi`.
-This Console source remains a publication candidate until its configuration and
-preview are reviewed; infrastructure deployment is not full user-flow acceptance.
-`/requests` is a separate read-only view; existing V2/V3 Data Explorer, Query Studio
-and shared health are unchanged. No wallet, relayer or transaction submission is added.
+Console 0.2.0-beta.0 is published at the public URL above, checked again on
+12 December 2026 with V4 source health and the completed Organizer order visible.
+The public Organizer settlement is separate from local native-fork Jury/Community
+acceptance. Data Explorer, Query Studio and shared health include all three layers.
+No wallet, relayer or transaction submission is added.
 
 Configure all four server-side variables together: `BERT_V4_SUBGRAPH_URL`,
 `BERT_V4_RPC_URL`, `BERT_V4_REGISTRY_ADDRESS`, `BERT_V4_CHAIN_ID`.
@@ -93,7 +95,7 @@ Studio deployment above. This is a dated empty-index/read-path check, not a
 completed-order pilot, source verification on ArcScan or mainnet approval.
 Recheck `/api/v4` and `/requests` on the configured preview before publication.
 
-The separate `subgraph-v4` in the frontend candidate discovers contracts from the
+The separate `subgraph-v4` in the published frontend repository discovers contracts from the
 configured root registry, Community directory and fee router. Start blocks define
 coverage: counters mean **observed events**, not proven all-time protocol totals.
 The Console validates index identity, indexing errors, canonical block hash and
